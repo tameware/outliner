@@ -592,9 +592,9 @@ ol.outline ol {
 
 .row {
   display: grid;
-  grid-template-columns: 1.5rem minmax(0, 1fr);
+  grid-template-columns: 1.85rem minmax(0, 1fr);
   gap: 0.35rem;
-  align-items: start;
+  align-items: center;
   padding: 0.18rem 0.25rem;
   border-radius: 6px;
 }
@@ -605,17 +605,22 @@ ol.outline ol {
 
 .toggle {
   appearance: none;
-  width: 1.5rem;
-  height: 1.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.85rem;
+  height: 1.85rem;
   margin: 0;
   padding: 0;
   border: 0;
   background: transparent;
   color: var(--handle);
   cursor: pointer;
-  font-size: 1.05rem;
-  line-height: 1.5rem;
+  font-size: 1.4rem;
+  line-height: 1;
   text-align: center;
+  /* Optical nudge: glyphs sit a hair low when row-centered. */
+  transform: translateY(-0.08rem);
 }
 
 .toggle::before {
