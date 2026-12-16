@@ -243,7 +243,11 @@ export function bindOutlineChrome(deps) {
       beep();
       return;
     }
-    outlineHistory.run(() => removeItem(item));
+    // removeItem returns null after a normal delete; history.run needs a truthy result.
+    outlineHistory.run(() => {
+      removeItem(item);
+      return true;
+    });
     syncFocusMenus();
   });
 

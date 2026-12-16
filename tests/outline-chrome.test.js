@@ -154,6 +154,11 @@ describe('outline chrome bindings', () => {
         (el) => el.textContent,
       );
       assert.deepEqual(texts, ['Keep']);
+      assert.equal(
+        document.getElementById('menu-undo')?.disabled,
+        false,
+        'Delete Branch must record history so Undo is enabled',
+      );
 
       history.undo();
       const restored = [...root.querySelectorAll('[data-item] .text')].map(
