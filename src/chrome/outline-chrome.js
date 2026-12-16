@@ -1,5 +1,5 @@
 /**
- * Edit/View menu wiring: undo/redo, indent/move/find, focus, expand, clear, revert.
+ * Edit/View menu wiring: undo/redo, indent/move/find, delete branch, focus, expand, clear, revert.
  */
 
 import {
@@ -9,6 +9,7 @@ import {
   moveItemDown,
   toggleItem,
   focusItem,
+  removeItem,
 } from '../outliner/outliner.js';
 import { handlePromoteDemoteShortcut } from '../outliner/promote-demote-keys.js';
 import {
@@ -233,6 +234,17 @@ export function bindOutlineChrome(deps) {
       locationLike: win.location,
       beep,
     });
+  });
+
+  doc.getElementById('menu-delete-branch')?.addEventListener('click', () => {
+    if (isReadOnly()) return;
+    const item = api.getActiveItem?.();
+    if (!item) {
+      beep();
+      return;
+    }
+    outlineHistory.run(() => removeItem(item));
+    syncFocusMenus();
   });
 
   doc.getElementById('menu-clear')?.addEventListener('click', () => {

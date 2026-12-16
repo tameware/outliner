@@ -39,6 +39,8 @@ describe('outline chrome bindings', () => {
     /** @type {ReturnType<typeof createOutlineHistory>} */
     let history;
     let clearedLocal = 0;
+    /** @type {HTMLElement | null} */
+    let activeItem = null;
 
     beforeEach(() => {
       const html = readFileSync(join(repoRoot, 'index.html'), 'utf8');
@@ -73,8 +75,9 @@ describe('outline chrome bindings', () => {
           { text: 'Parent', children: [{ text: 'Child', children: [] }] },
         ],
       });
+      activeItem = root.querySelector('[data-item]');
       const api = {
-        getActiveItem: () => root.querySelector('[data-item]'),
+        getActiveItem: () => activeItem,
       };
       clearedLocal = 0;
       chrome = bindOutlineChrome({
@@ -116,6 +119,49 @@ describe('outline chrome bindings', () => {
         '',
       );
     });
+
+    it('lists Delete Branch in the Edit menu above Clear Outline', () => {
+      const html = readFileSync(join(repoRoot, 'index.html'), 'utf8');
+      assert.match(html, /id="menu-delete-branch"[^>]*>\s*Delete Branch\s*</);
+      assert.ok(
+        html.indexOf('id="menu-delete-branch"') < html.indexOf('id="menu-clear"'),
+      );
+    });
+
+    it('Delete Branch removes the active item and its children and is undoable', () => {
+      loadOutline(root, {
+        items: [
+          { text: 'Keep', children: [] },
+          {
+            text: 'Parent',
+            children: [
+              {
+                text: 'Child',
+                children: [{ text: 'Grandchild', children: [] }],
+              },
+            ],
+          },
+        ],
+      });
+      activeItem = [...root.querySelectorAll('[data-item]')].find(
+        (el) =>
+          el.querySelector(':scope > .row > .text')?.textContent === 'Parent',
+      );
+      assert.ok(activeItem);
+
+      document.getElementById('menu-delete-branch').click();
+      const texts = [...root.querySelectorAll('[data-item] .text')].map(
+        (el) => el.textContent,
+      );
+      assert.deepEqual(texts, ['Keep']);
+
+      history.undo();
+      const restored = [...root.querySelectorAll('[data-item] .text')].map(
+        (el) => el.textContent,
+      );
+      assert.deepEqual(restored, ['Keep', 'Parent', 'Child', 'Grandchild']);
+    });
+
 
     it('Expand All opens collapsed parents', () => {
       const parent = root.querySelector('[data-item]');
