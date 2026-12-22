@@ -17,6 +17,17 @@ describe('outliner version stamp', () => {
     assert.match(pkg.scripts.build, /build-outliner-version/);
   });
 
+  it('is a build artifact: gitignored and not tracked', () => {
+    const gitignore = readFileSync(join(root, '.gitignore'), 'utf8');
+    assert.match(gitignore, /^src\/chrome\/outliner-version\.js$/m);
+    const tracked = execFileSync(
+      'git',
+      ['ls-files', 'src/chrome/outliner-version.js'],
+      { cwd: root, encoding: 'utf8' },
+    ).trim();
+    assert.equal(tracked, '', 'committed copy goes stale with every new commit');
+  });
+
   it('matches package.json major.minor and git HEAD commit date', () => {
     const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
     const majorMinor = pkg.version.split('.').slice(0, 2).join('.');
