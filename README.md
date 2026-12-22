@@ -27,7 +27,7 @@ npm start
 
 Then open [http://127.0.0.1:8765/](http://127.0.0.1:8765/).
 
-Or open `index.html` via any static file server. Modules need HTTP(S), not `file://`.
+Or run `npm run build` once, then open `index.html` via any static file server. The build generates `src/outliner/default-outline.js` and `src/chrome/outliner-version.js`, which are gitignored. Modules need HTTP(S), not `file://`.
 
 ## Keyboard
 
