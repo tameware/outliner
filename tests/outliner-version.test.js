@@ -18,8 +18,14 @@ describe('outliner version stamp', () => {
   });
 
   it('is a build artifact: gitignored and not tracked', () => {
-    const gitignore = readFileSync(join(root, '.gitignore'), 'utf8');
-    assert.match(gitignore, /^src\/chrome\/outliner-version\.js$/m);
+    assert.doesNotThrow(
+      () => execFileSync(
+        'git',
+        ['check-ignore', '--quiet', '--', 'src/chrome/outliner-version.js'],
+        { cwd: root },
+      ),
+      'git should ignore src/chrome/outliner-version.js',
+    );
     const tracked = execFileSync(
       'git',
       ['ls-files', 'src/chrome/outliner-version.js'],
